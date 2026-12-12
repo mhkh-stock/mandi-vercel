@@ -7,6 +7,14 @@
   {
    "source": "/health",
    "destination": "/api/health"
+  },
+  {
+   "source": "/admin",
+   "destination": "/admin.html"
+  },
+  {
+   "source": "/((?!api(?:/|$)|health$).*)",
+   "destination": "/index.html"
   }
  ],
  "headers": [
