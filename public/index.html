@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandi Price Intelligence — Pakistan wholesale &amp; retail rates</title>
+<meta name="description" content="Date-labelled wholesale and official retail rates for 168 districts of Pakistan plus Karachi. Rates older than 7 days are never shown as current.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body><div class="wrap">
+<header><h1>Mandi Price Intelligence</h1>
+<p class="sub">168 districts + Karachi retail list · every rate date-labelled with its source · rates older than 7 days are never shown as current.</p></header>
+<div class="card"><div id="live" class="note">Loading freshness…</div>
+<div class="row"><div><label>Province</label><select id="prov"></select></div>
+<div><label>District / location</label><select id="city"></select></div>
+<div><label>Category</label><select id="cat"><option value="">All</option><option>vegetables</option><option>fruits</option><option>other</option></select></div></div>
+<button id="go">Show rates</button></div>
+<div class="card" id="out"><p class="note">Pick a district to see its latest rates (within 7 days) — or an honest empty state.</p></div>
+<div class="card"><h3>Overcharge checker</h3>
+<div class="row"><div><label>Item</label><select id="chkItem"></select></div>
+<div><label>Price you paid (Rs per unit)</label><input id="chkPaid" type="number" min="0" step="any"></div></div>
+<button id="chkGo">Check against official retail rate</button><div id="chkOut" class="note"></div></div>
+<p class="note">Officers &amp; admin: <a href="/admin.html">sign in / register</a>. Wholesale = AMIS Rs/100kg shown per kg (banana per dozen). Nearest-hub rates are labelled and are never the district's own.</p>
+</div><script src="/app.js"></script></body></html>

@@ -1,0 +1,10 @@
+node_modules/
+.netlify/
+*.sqlite
+*.sqlite-*
+data/
+uploads/
+.env
+.env.*
+export-*.json
+*-export.json

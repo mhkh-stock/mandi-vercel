@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandi — officer &amp; admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body><div class="wrap"><header><h1>Officer &amp; admin</h1>
+<p class="sub"><a href="/">← public rates</a> · Officer accounts stay pending until the master checks appointment documents. Full CNIC numbers are never stored (masked + hash + last-4 only).</p></header>
+
+<div class="card"><h3>Officer login</h3><div class="row">
+<div><label>Username</label><input id="u"></div><div><label>Password</label><input id="pw" type="password"></div></div>
+<button id="login">Log in</button> <button id="logout" class="ghost">Log out</button><div id="me" class="note"></div></div>
+
+<div class="card"><h3>Propose a rate (goes to review queue)</h3><div class="row">
+<div><label>Item</label><input id="pItem" placeholder="Tomato"></div>
+<div><label>District</label><input id="pDistrict"></div>
+<div><label>Price Rs per unit</label><input id="pPrice" type="number" step="any"></div>
+<div><label>Kind</label><select id="pKind"><option>retail</option><option>wholesale</option></select></div>
+<div><label>Date</label><input id="pDate" type="date"></div>
+<div><label>Source (required)</label><input id="pSource" placeholder="Market Committee list"></div>
+<div><label>Place (managers: assigned place)</label><input id="pPlace"></div></div>
+<button id="propose">Propose</button><div id="pOut" class="note"></div></div>
+
+<div class="card"><h3>Register as district officer</h3><div class="row">
+<div><label>Username</label><input id="rUser"></div><div><label>Password (8+)</label><input id="rPw" type="password"></div>
+<div><label>District</label><input id="rDistrict"></div>
+<div><label>Role</label><select id="rRole"><option>head</option><option>manager</option></select></div>
+<div><label>Officer name</label><input id="rName"></div><div><label>Designation</label><input id="rDesig"></div>
+<div><label>Document type</label><select id="rDocType"><option>Appointment Letter</option><option>Posting-Transfer Order</option><option>Service Card</option><option>Market Committee Authorisation</option><option>CNIC</option><option>Other</option></select></div>
+<div><label>Document number (CNIC stored masked only)</label><input id="rDocNum"></div>
+<div><label>Issuing authority</label><input id="rAuth"></div><div><label>Issue date</label><input id="rIssue" type="date"></div></div>
+<button id="register">Register (pending approval)</button><div id="rOut" class="note"></div></div>
+
+<div class="card"><h3>Master admin</h3>
+<label>Master code (kept in this tab's memory only, never stored)</label><input id="code" type="password">
+<button id="queue">Review queue</button> <button id="officers" class="ghost">Officers</button>
+<button id="refresh" class="ghost">Refresh AMIS now</button><div id="aOut" class="note"></div><div id="aList"></div></div>
+</div><script src="/admin.js"></script></body></html>
