@@ -222,6 +222,8 @@ async function handlerTests() {
   check('chat: grounded answer with date+source', d.found === true && /Lahore/.test(d.answer) && !!d.date && !!d.source, d);
   d = await (await req(handler, 'POST', '/api/chat', { q: 'apple rate in Lahore?' })).json();
   check('chat: untracked item named honestly', d.found === false && /track/.test(d.answer), d);
+  d = await (await req(handler, 'POST', '/api/chat', { q: 'banana rate in Lahore?' })).json();
+  check('chat: item absent from current rates says so, never false-stale', d.found === false && /do not include Banana/.test(d.answer) && !/more than 7 days/.test(d.answer), d);
   d = await (await req(handler, 'GET', '/api/today?city=Lahore')).json();
   check('today: official line for active head district', d.official && d.official.district === 'Lahore' && !!d.official.designation, d.official);
   // district-admin login returns token; head enters own-district rate directly
