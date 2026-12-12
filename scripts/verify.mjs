@@ -16,6 +16,17 @@ const required = [
   'public/app.js',
   'public/admin.html',
   'public/admin.js',
+  'public/api.html',
+  'public/district-admin.html',
+  'public/district-admin.js',
+  'public/login.html',
+  'public/manager.html',
+  'public/manager.js',
+  'public/nav.js',
+  'public/register.html',
+  'public/register.js',
+  'public/update.js',
+  'public/version.json',
   'public/styles.css',
   'public/favicon.svg',
   'public/robots.txt',
@@ -143,6 +154,24 @@ if (LOCATIONS.length !== 169 || LOCATIONS.filter((l) => l.kind === 'district').l
   || !LOCATIONS.some((l) => l.name === 'Zhob') || LOCATIONS.some((l) => l.name === 'Lehri')) {
   console.error('ROSTER WRONG: need 168 districts incl Zhob, no Lehri, +Karachi=169'); failed = true;
 }
+
+
+// Original Mandi frontend restored (v1.2.0): structure markers + update
+// wiring on every page, version in sync across the three places.
+for (const f of ['index.html', 'admin.html', 'district-admin.html', 'manager.html', 'login.html', 'register.html', 'api.html']) {
+  const html = fs.readFileSync(path.join(DIR, 'public', f), 'utf8');
+  if (!html.includes('Mandi Price Intelligence') || !html.includes('update.js') || !html.includes('favicon.svg')) {
+    console.error('ORIGINAL FRONTEND MARKER MISSING in public/' + f); failed = true;
+  }
+}
+try {
+  const vj = JSON.parse(fs.readFileSync(path.join(DIR, 'public/version.json'), 'utf8'));
+  const pkgV = JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version;
+  const upd = fs.readFileSync(path.join(DIR, 'public/update.js'), 'utf8');
+  if (vj.version !== pkgV || !upd.includes('APP_VERSION="' + vj.version + '"')) {
+    console.error('VERSION OUT OF SYNC: version.json=' + vj.version + ' package.json=' + pkgV); failed = true;
+  }
+} catch (e) { console.error('VERSION CHECK FAILED: ' + e.message); failed = true; }
 
 if (failed) process.exit(1);
 console.log('verify: OK (' + migrations.length + ' migration(s), roster exact, no secrets, no DB file)');

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Live API — Mandi Price Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🥬 Mandi Price Intelligence<span class="page-name"> — Public API</span></div>
+  <div class="topbar-actions">
+    <a class="cta-register" href="register.html">Register</a>
+    <a class="btn-login" href="login.html">Log in</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="siteMenu" aria-label="Menu">⋮</button>
+    <div class="menu" id="siteMenu" role="menu" hidden>
+      <p class="menu-group" role="presentation">Rates</p>
+      <a role="menuitem" href="index.html#today"><span aria-hidden="true">📈</span> Today's Rates</a>
+      <a role="menuitem" href="index.html#allDistricts"><span aria-hidden="true">🗺️</span> All Districts</a>
+      <a role="menuitem" href="index.html#movers"><span aria-hidden="true">📊</span> Movers</a>
+      <a role="menuitem" href="index.html#checker"><span aria-hidden="true">🛡️</span> Overcharge Checker</a>
+      <a role="menuitem" href="index.html#chat"><span aria-hidden="true">💬</span> Rate Chat</a>
+      <p class="menu-group" role="presentation">Admin</p>
+      <a role="menuitem" href="admin.html"><span aria-hidden="true">🔑</span> Admin</a>
+      <a role="menuitem" href="district-admin.html"><span aria-hidden="true">🏛️</span> District Admin</a>
+      <a role="menuitem" href="manager.html"><span aria-hidden="true">🧑‍🌾</span> Manager</a>
+    </div>
+  </div>
+</header>
+<section class="section">
+  <a class="back-btn" href="index.html">← Back to home</a>
+  <h2>Public live API</h2>
+  <p class="note">Free JSON, no key needed, no sign-up. Every rate carries its source and date — nothing is estimated. This API serves this app's own database; there is no official government API for mandi rates, and this does not claim to be one.</p>
+  <table>
+    <thead><tr><th>Endpoint</th><th>What it returns</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /health</code></td><td>Platform health check — <code>{"ok":true}</code>, no database or login needed</td><td><a href="/health">/health</a></td></tr>
+      <tr><td><code>GET /api/live</code></td><td>Latest snapshot date, province/district counts, districts with rates</td><td><a href="/api/live">/api/live</a></td></tr>
+      <tr><td><code>GET /api/provinces</code></td><td>All province/territory groups with district counts</td><td><a href="/api/provinces">/api/provinces</a></td></tr>
+      <tr><td><code>GET /api/districts?province=…</code></td><td>Districts of one province, each with a has_rates flag</td><td><a href="/api/districts?province=Punjab">/api/districts?province=Punjab</a></td></tr>
+      <tr><td><code>GET /api/meta</code></td><td>Cities, provinces, items, latest date, sources</td><td><a href="/api/meta">/api/meta</a></td></tr>
+      <tr><td><code>GET /api/today?city=…&amp;category=…</code></td><td>Latest rates for one district, with day changes and verify flags. <code>category</code> is <code>vegetables</code>, <code>fruits</code> or <code>other</code> — rows carry <code>category</code> and the Urdu unit (<code>unit_ur</code>: کلو / درجن). If the district has no rates yet, it returns its province hub's latest rates instead, with <code>nearest_rates_from</code> and <code>nearest_rates_date</code> set — never relabelled as the district's own. If the district has an active licensed head, the response also carries <code>official: {designation, district}</code> — the public "Officially managed by" line (officer name and licence number are never public)</td><td><a href="/api/today?city=Lahore&category=fruits">/api/today?city=Lahore&amp;category=fruits</a></td></tr>
+      <tr><td><code>POST /api/chat</code></td><td>Rate chat: body <code>{"q":"tomato rate in Lahore?"}</code> (English or Urdu). Answers only from the rates on file — rate, Urdu unit, date, source — or says plainly that no rate was found. Never invents a price; a fallback rate is always labelled with its real district</td><td>—</td></tr>
+      <tr><td><code>GET /api/movers?city=…&amp;limit=5</code></td><td>Top risers and fallers for one district</td><td><a href="/api/movers?city=Lahore">/api/movers?city=Lahore</a></td></tr>
+      <tr><td><code>GET /api/history?item=…&amp;city=…</code></td><td>Price history points for one item in one district</td><td><a href="/api/history?item=Tomato&city=Lahore">/api/history?item=Tomato&amp;city=Lahore</a></td></tr>
+      <tr><td><code>GET /api/cheapest?item=…</code></td><td>Districts ranked by wholesale price for one item</td><td><a href="/api/cheapest?item=Tomato">/api/cheapest?item=Tomato</a></td></tr>
+      <tr><td><code>POST /api/check</code></td><td>Overcharge verdict: body <code>{"city","item","price_paid"}</code>. The reply carries the rate's own <code>unit</code> / <code>unit_ur</code> — banana is priced per dozen (درجن), not per kg</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/login</code></td><td>District-admin login: body <code>{"username","password"}</code> → bearer token (24h). Send the token as an <code>Authorization: Bearer</code> header afterwards — never in a URL. 5 failed logins lock the account for 15 minutes</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/logout</code></td><td>Ends the session server-side (the token stops working immediately)</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/change-password</code></td><td>Change your own password: body <code>{"old_password","new_password"}</code> (min 8 chars); other sessions are ended</td><td>—</td></tr>
+      <tr><td><code>GET /api/district/photos?district=…</code></td><td>Public: the latest approved rates-page photo per place for one district (image + date + source label + "Official rates page" caption), plus a small history of the last few days' approved photos. Pending or rejected photos never appear here</td><td><a href="/api/district/photos?district=Lahore">/api/district/photos?district=Lahore</a></td></tr>
+      <tr><td><code>GET /api/photos/file/…</code></td><td>The photo file itself. Approved photos are public; a pending photo is reachable only by its district's head or the master. Licence scans are never served here — they have their own authenticated endpoint</td><td>—</td></tr>
+      <tr><td><code>POST /api/register/head</code> / <code>/api/register/manager</code></td><td>Public self-registration: body <code>{"username","password","district","officer_name","designation","documents":[{"doc_type","doc_number","issuing_authority","issue_date","expiry_date"}]}</code>. Document types: Appointment Letter, Posting-Transfer Order, Service Card, Market Committee Authorisation, CNIC, Other. The account stays PENDING until approved — a head is approved by the master, a manager by their district head. Pending accounts cannot log in</td><td>—</td></tr>
+      <tr><td><code>POST /api/register/scan</code></td><td>Attach a scan to one of your documents while your account is still pending: multipart form, fields <code>username</code>, <code>doc_number</code>, file <code>scan</code> (JPG/PNG/WebP image or PDF, max 5MB). The scan is visible only to your approver, never public. One scan per document — once attached it cannot be replaced by re-uploading; ask the master to replace a wrong scan</td><td>—</td></tr>
+      <tr><td><code>GET /api/documents/scan/:id</code></td><td>View one document scan — master, the account holder, or the head of the account's district only. Anyone else gets 403</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/manager</code> / <code>/manager/activate</code> / <code>/manager/suspend</code></td><td>Head-only (own district). Appoint a manager (body <code>{"username","password","name","designation","appointment_ref","documents"}</code> — the head's written order is mandatory), activate or suspend them. Suspended managers cannot log in and their live sessions end at once</td><td>—</td></tr>
+      <tr><td><code>GET /api/district-admin/managers</code></td><td>Head-only: the managers of your own district, with their documents and assigned places. Never another district's managers</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/manager/places</code></td><td>Head-only: assign or change a manager's places (markets/areas) inside your own district — body <code>{"username","places":["Lahore Mandi", …]}</code>. A manager can propose rates and photos only for their assigned places</td><td>—</td></tr>
+      <tr><td><code>GET /api/district-admin/pending-managers</code></td><td>Head-only: manager registrations waiting for your approval, with their documents</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/manager/approve</code></td><td>Head-only: approve or reject a manager registration — body <code>{"username","decision":"approve"|"reject","appointment_ref"}</code>. Approving a manager requires recording the appointment order</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-manager/photo</code></td><td>Manager-only (token in the <code>Authorization: Bearer</code> header): upload a daily rates-page photo for one of your assigned places — multipart form, fields <code>place</code>, <code>date</code> (default today), <code>source_label</code>, file <code>photo</code> (JPG/PNG/WebP, max 5MB). The photo waits pending until your district head approves it; a new upload for the same place+date supersedes a still-pending one</td><td>—</td></tr>
+      <tr><td><code>GET /api/district-admin/photos</code></td><td>Head-only: your district's rates-page photos by status (<code>?status=pending|approved|rejected|superseded</code>)</td><td>—</td></tr>
+      <tr><td><code>POST /api/photo/decide</code></td><td>Approve or reject a rates-page photo — the district head (own district) or the master. Approving one supersedes any other approved photo for the same place+date</td><td>—</td></tr>
+      <tr><td><code>GET /api/admin/pending-heads</code> / <code>/api/admin/pending-managers</code></td><td>Master-only: registrations waiting for master approval, with their documents</td><td>—</td></tr>
+      <tr><td><code>POST /api/admin/head/approve</code> / <code>/api/admin/manager/approve</code></td><td>Master-only: approve or reject a registration — body <code>{"username","decision":"approve"|"reject","appointment_ref"}</code> (appointment order required for managers)</td><td>—</td></tr>
+      <tr><td><code>POST /api/admin/district-manager</code> / <code>/api/admin/manager/places</code> / <code>/api/admin/district-managers</code></td><td>Master-only: create a manager for a district that has no head yet (bootstrap), set that manager's places, and list all managers</td><td>—</td></tr>
+      <tr><td><code>POST /api/district-admin/rate</code></td><td>District head adds a rate for their own district only: body <code>{"district","item","price","unit","source","date","kind","place"}</code> (place is the market/area, optional). Any other district → 403. Wholesale prices are Rs per kg (stored as Rs/100kg, the AMIS convention) or Rs per dozen for dozen items. Managers cannot add rates directly — they propose through the review queue</td><td>—</td></tr>
+      <tr><td><code>GET /api/review/queue</code></td><td>Pending proposed rates — master code via the <code>X-Master-Code</code> header, or a district-admin token (district admins see only their own district)</td><td>—</td></tr>
+      <tr><td><code>POST /api/review/propose</code> / <code>/api/review/decide</code></td><td>Propose a rate for review / approve or reject it (approve publishes it with its source and date). Wholesale prices in a proposal are Rs per kg for kg items (stored as Rs/100kg, the AMIS convention — same as a district head's direct entry), Rs per dozen for dozen items</td><td>—</td></tr>
+      <tr><td><code>GET /api/admin/recent</code> / <code>GET /api/admin/district-admins</code></td><td>Master-only reads — the master code goes in the <code>X-Master-Code</code> header, never in a URL. The admin list shows each district admin's officer name, designation, appointment documents and active status</td><td>—</td></tr>
+      <tr><td><code>POST /api/admin/district-admin</code> / <code>/update</code> / <code>/activate</code> / <code>/suspend</code> / <code>/remove</code></td><td>Master-only. Create / update / activate / suspend / remove a licensed district-head account. Creation requires <code>officer_name</code>, <code>designation</code> and a <code>documents</code> array (appointment letter, posting / transfer order, service card, Market Committee authorisation or CNIC — the documents are checked by the master against the paper record; there is no automatic government verification). Accounts start inactive; activating one makes its district officially managed, and suspending one blocks its login and ends all its sessions immediately. One head per district</td><td>—</td></tr>
+      <tr><td><code>GET /api/admin/district-admin/audit</code></td><td>Master-only audit log: every district-admin action with the acting officer's designation and primary document reference</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Daily refresh: the admin panel pulls the public AMIS daily-changes page each day (wholesale only) and upserts it as a new dated snapshot. The AMIS ViewPrices database (~140 markets, all commodities) is refreshed the same way, at most once every 6 hours — values far outside the day's range are never auto-published; they wait in the review queue instead. Districts with no snapshot yet show their province hub's latest rates instead, clearly labelled with <code>nearest_rates_from</code> and <code>nearest_rates_date</code> — and only when the hub's rates are at most 7 days old; otherwise they return empty rows, honestly — never estimated. The same 7-day gate applies to a district's own rates, chat, the overcharge checker and cheapest-city: older rates are history, named by date (<code>stale</code>/<code>last_own_date</code>), never presented as current. Karachi retail is entered manually because its source page is not reliably parseable.</p>
+</section>
+<script src="nav.js"></script>
+<script src="update.js"></script>
+</body>
+</html>

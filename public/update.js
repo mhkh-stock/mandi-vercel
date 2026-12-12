@@ -3,7 +3,7 @@
 // No external dependencies; inline styles only.
 (function () {
   'use strict';
-  const APP_VERSION="1.1.0";
+  const APP_VERSION="1.2.0";
   var CHECK_MS = 30 * 60 * 1000;
   var scriptSrc = (document.currentScript && document.currentScript.src) || (location.origin + '/update.js');
   var dismissedVersion = null;

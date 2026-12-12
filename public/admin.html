@@ -1,35 +1,141 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mandi — officer &amp; admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
-<body><div class="wrap"><header><h1>Officer &amp; admin</h1>
-<p class="sub"><a href="/">← public rates</a> · Officer accounts stay pending until the master checks appointment documents. Full CNIC numbers are never stored (masked + hash + last-4 only).</p></header>
-
-<div class="card"><h3>Officer login</h3><div class="row">
-<div><label>Username</label><input id="u"></div><div><label>Password</label><input id="pw" type="password"></div></div>
-<button id="login">Log in</button> <button id="logout" class="ghost">Log out</button><div id="me" class="note"></div></div>
-
-<div class="card"><h3>Propose a rate (goes to review queue)</h3><div class="row">
-<div><label>Item</label><input id="pItem" placeholder="Tomato"></div>
-<div><label>District</label><input id="pDistrict"></div>
-<div><label>Price Rs per unit</label><input id="pPrice" type="number" step="any"></div>
-<div><label>Kind</label><select id="pKind"><option>retail</option><option>wholesale</option></select></div>
-<div><label>Date</label><input id="pDate" type="date"></div>
-<div><label>Source (required)</label><input id="pSource" placeholder="Market Committee list"></div>
-<div><label>Place (managers: assigned place)</label><input id="pPlace"></div></div>
-<button id="propose">Propose</button><div id="pOut" class="note"></div></div>
-
-<div class="card"><h3>Register as district officer</h3><div class="row">
-<div><label>Username</label><input id="rUser"></div><div><label>Password (8+)</label><input id="rPw" type="password"></div>
-<div><label>District</label><input id="rDistrict"></div>
-<div><label>Role</label><select id="rRole"><option>head</option><option>manager</option></select></div>
-<div><label>Officer name</label><input id="rName"></div><div><label>Designation</label><input id="rDesig"></div>
-<div><label>Document type</label><select id="rDocType"><option>Appointment Letter</option><option>Posting-Transfer Order</option><option>Service Card</option><option>Market Committee Authorisation</option><option>CNIC</option><option>Other</option></select></div>
-<div><label>Document number (CNIC stored masked only)</label><input id="rDocNum"></div>
-<div><label>Issuing authority</label><input id="rAuth"></div><div><label>Issue date</label><input id="rIssue" type="date"></div></div>
-<button id="register">Register (pending approval)</button><div id="rOut" class="note"></div></div>
-
-<div class="card"><h3>Master admin</h3>
-<label>Master code (kept in this tab's memory only, never stored)</label><input id="code" type="password">
-<button id="queue">Review queue</button> <button id="officers" class="ghost">Officers</button>
-<button id="refresh" class="ghost">Refresh AMIS now</button><div id="aOut" class="note"></div><div id="aList"></div></div>
-</div><script src="/admin.js"></script><script src="/update.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Mandi Price Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🥬 Mandi Price Intelligence<span class="page-name"> — Admin</span></div>
+  <div class="topbar-actions">
+    <a class="cta-register" href="register.html">Register</a>
+    <a class="btn-login" href="login.html">Log in</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="siteMenu" aria-label="Menu">⋮</button>
+    <div class="menu" id="siteMenu" role="menu" hidden>
+      <p class="menu-group" role="presentation">Rates</p>
+      <a role="menuitem" href="index.html#today"><span aria-hidden="true">📈</span> Today's Rates</a>
+      <a role="menuitem" href="index.html#allDistricts"><span aria-hidden="true">🗺️</span> All Districts</a>
+      <a role="menuitem" href="index.html#movers"><span aria-hidden="true">📊</span> Movers</a>
+      <a role="menuitem" href="index.html#checker"><span aria-hidden="true">🛡️</span> Overcharge Checker</a>
+      <a role="menuitem" href="index.html#chat"><span aria-hidden="true">💬</span> Rate Chat</a>
+      <p class="menu-group" role="presentation">Admin</p>
+      <a role="menuitem" href="admin.html" aria-current="page"><span aria-hidden="true">🔑</span> Admin</a>
+      <a role="menuitem" href="district-admin.html"><span aria-hidden="true">🏛️</span> District Admin</a>
+      <a role="menuitem" href="manager.html"><span aria-hidden="true">🧑‍🌾</span> Manager</a>
+    </div>
+  </div>
+</header>
+<section class="section">
+  <a class="back-btn" href="index.html">← Back to home</a>
+  <h2>Admin</h2>
+  <p class="note">Add each day's snapshot and the history, movers and checker update themselves. The admin code is a demo-grade shared code — set ADMIN_CODE on deploy.</p>
+  <div class="row">
+    <label>Admin code <input id="code" type="password" placeholder="Admin code"></label>
+    <button id="loadBtn">Load recent snapshots</button>
+  </div>
+  <h3>Add daily snapshot</h3>
+  <div class="row">
+    <label>Date <input id="fDate" type="date"></label>
+    <label>Province <select id="fProv"></select></label>
+    <label>District <select id="fCity"></select></label>
+    <label>Item <input id="fItem" placeholder="Tomato"></label>
+    <label>Variant <input id="fVariant" placeholder="e.g. China (optional)"></label>
+    <label>Wholesale (Rs/100kg, or per dozen) <input id="fWholesale" type="number" step="any"></label>
+    <label>Retail bazaar (Rs/kg) <input id="fRb" type="number" step="any"></label>
+    <label>Retail mandi (Rs/kg) <input id="fRm" type="number" step="any"></label>
+    <label>Retail auction (Rs/kg) <input id="fRa" type="number" step="any"></label>
+    <label>Source <input id="fSource" placeholder="amis / commissioner-karachi / brecorder-survey"></label>
+    <button id="saveBtn">Save snapshot</button>
+  </div>
+  <div id="saveMsg" class="result" style="display:none"></div>
+  <h3>Refresh live data from AMIS</h3>
+  <p class="note">Pulls today's AMIS daily-changes page and upserts it as a new dated snapshot (wholesale only, source “amis”). Runs at most once every 30 minutes. Karachi retail stays manual — its page format is not reliably parseable.</p>
+  <div class="row">
+    <button id="refreshBtn">Refresh live data now</button>
+    <button id="refreshVpBtn">Refresh AMIS price database (ViewPrices)</button>
+  </div>
+  <div id="refreshMsg" class="result" style="display:none"></div>
+  <h3>Create district rate-admin (licensed district head)</h3>
+  <p class="note">Each district has ONE head — a government officer (for example the District Food Controller) or the local person the master appoints for that district. Before creating the account, check the officer's appointment document yourself (appointment letter, posting / transfer order, service card, Market Committee authorisation or CNIC) and record it here — officers hold no commercial licence, so there is no licence number. There is no automatic government check: no public system verifies a government appointment, and this site never claims to verify one. The account starts INACTIVE — activate it below, and the district becomes officially managed: only that licensed admin can then enter its rates, and the master cannot enter rates directly for it. Suspend ends the login immediately. The officer's name and document numbers are shown only here, never on the public site — the public sees only the designation and district.</p>
+  <div class="row">
+    <label>Username <input id="daNewUser" placeholder="e.g. nowshera-admin"></label>
+    <label>Password (min 8 chars) <input id="daNewPass" type="password"></label>
+    <label>District <select id="daNewDistrict"></select></label>
+    <label>Officer name <input id="daOfficer" placeholder="e.g. Ahmed Raza"></label>
+    <label>Designation <input id="daDesignation" placeholder="e.g. District Food Controller"></label>
+  </div>
+  <div class="row">
+    <label>Document type <select id="daDocType"><option>Appointment Letter</option><option>Posting-Transfer Order</option><option>Service Card</option><option>Market Committee Authorisation</option><option>CNIC</option><option>Other</option></select></label>
+    <label>Document number <input id="daDocNum" placeholder="e.g. PPSC-2024-118"></label>
+    <label>Issuing authority <input id="daDocAuth" placeholder="e.g. Punjab Food Department"></label>
+    <label>Issue date <input id="daDocDate" type="date"></label>
+    <button id="daCreateBtn">Create district admin</button>
+    <button id="daListBtn">List district admins</button>
+  </div>
+  <div id="daMsg" class="result" style="display:none"></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Username</th><th>District</th><th>Officer</th><th>Designation</th><th>Documents</th><th>Status</th><th></th></tr></thead>
+    <tbody id="daBody"></tbody>
+  </table></div>
+  <h3>Pending registrations</h3>
+  <p class="note">District heads who registered themselves wait here for your approval; managers of districts with no head yet wait here too (managers of districts WITH a head are approved by their head, on the district-admin page). Check their documents — and their scans — before approving. A rejected registration can never log in.</p>
+  <div class="row">
+    <button id="pendingLoadBtn">Load pending registrations</button>
+  </div>
+  <div id="pendingMsg" class="result" style="display:none"></div>
+  <h4>Pending heads</h4>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Username</th><th>District</th><th>Name</th><th>Designation</th><th>Documents</th><th></th></tr></thead>
+    <tbody id="pendingHeadBody"></tbody>
+  </table></div>
+  <h4>Pending managers (no-head districts)</h4>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Username</th><th>District</th><th>Name</th><th>Designation</th><th>Documents</th><th></th></tr></thead>
+    <tbody id="pendingMgrBody"></tbody>
+  </table></div>
+  <h3>District-admin audit log</h3>
+  <p class="note">Every district-admin action — who (username, designation, document ref), which district, what was done. Master only.</p>
+  <div class="row">
+    <button id="auditLoadBtn">Load audit log</button>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Admin</th><th>District</th><th>Designation</th><th>Document ref</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody id="auditBody"></tbody>
+  </table></div>
+  <h3>Review queue</h3>
+  <p class="note">Proposed rates wait here until approved — from the morning AI search, from the AMIS outlier check, or from a district admin's draft. Only approved rates show to the public.</p>
+  <div class="row">
+    <button id="queueLoadBtn">Load pending proposals</button>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th>District</th><th>Price</th><th>Source</th><th>Date</th><th>Proposed by</th><th></th></tr></thead>
+    <tbody id="queueBody"></tbody>
+  </table></div>
+  <h3>Add new district</h3>
+  <div class="row">
+    <label>District name <input id="dName" placeholder="e.g. Nowshera"></label>
+    <label>Province <select id="dProv"><option>Punjab</option><option>Khyber Pakhtunkhwa</option><option>Sindh</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Gilgit-Baltistan</option><option>Azad Jammu and Kashmir</option><option>Other</option></select></label>
+    <button id="districtBtn">Add district</button>
+  </div>
+  <h3>Add new item</h3>
+  <div class="row">
+    <label>English name <input id="iEn" placeholder="Tomato"></label>
+    <label>Urdu name <input id="iUr" placeholder="ٹماٹر"></label>
+    <label>Unit <select id="iUnit"><option>kg</option><option>dozen</option></select></label>
+    <label>Category <select id="iCat"><option value="vegetables">Vegetables — سبزیاں</option><option value="fruits">Fruits — پھل</option><option value="other">Other — دیگر</option></select></label>
+    <button id="itemBtn">Add item</button>
+  </div>
+  <h3>Recent snapshots</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>City</th><th>Item</th><th>Wholesale</th><th>Retail bazaar</th><th>Source</th></tr></thead>
+    <tbody id="recentBody"></tbody>
+  </table></div>
+</section>
+<script src="admin.js"></script>
+<script src="nav.js"></script>
+<script src="update.js"></script>
+</body>
+</html>

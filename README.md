@@ -46,13 +46,27 @@ same-day path); function time limits mean a very slow AMIS response can fail
 the run — last good data stays and the 7-day rule protects users meanwhile.
 Scheduled invocations also draw a little compute credit (~30/month, small).
 
-## Not ported in v1 (named, not hidden)
+## Original frontend restored (v1.2.0, 2026-12-12)
 
-Grounded chat, rates-page photos + document scan uploads (no disk on Netlify;
-needs Blobs + a privacy review — approver checks paper documents meanwhile),
-AMIS ViewPrices refresh, manager photo approval. Officer direct rate entry
-goes through the review queue for everyone (head/master approves) — stricter
-than the original, deliberate.
+`public/` is the ORIGINAL Mandi frontend (index, admin, district-admin,
+manager, login, register, api pages + app/admin/district-admin/manager/
+register/nav JS + styles), copied exactly, plus `favicon.svg` and the
+`update.js` version chip/banner on every page. The staging API in
+`lib/core.mjs` was extended to serve it: original `/api/meta` shape,
+grounded rate chat, district-head direct rate entry + my-rates/delete,
+manager appoint/places/activate/suspend/approve, pending registrations,
+master district-admin create/list/activate/suspend/remove + audit,
+rates-page photos (manager upload → head approve → public) and document
+scans (pending-only upload, approver-only view), stored as bytes in the
+Postgres `uploads_blob` table with metadata in `rate_photos` /
+`officer_documents.scan_key` (schema ensured on cold start).
+
+## Not ported (named, not hidden)
+
+AMIS ViewPrices bulk refresh only: the admin button returns an honest
+"not available on this deployment yet" message; the AMIS daily-changes
+refresh (button + daily cron) is the working path. Everything else the
+original frontend calls is implemented above.
 
 ## Environment variables (names only — Hashir sets values in Netlify, never in code/chat)
 

@@ -1,20 +1,159 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mandi Price Intelligence — Pakistan wholesale &amp; retail rates</title>
-<meta name="description" content="Date-labelled wholesale and official retail rates for 168 districts of Pakistan plus Karachi. Rates older than 7 days are never shown as current.">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
-<body><div class="wrap">
-<header><h1>Mandi Price Intelligence</h1>
-<p class="sub">168 districts + Karachi retail list · every rate date-labelled with its source · rates older than 7 days are never shown as current.</p></header>
-<div class="card"><div id="live" class="note">Loading freshness…</div>
-<div class="row"><div><label>Province</label><select id="prov"></select></div>
-<div><label>District / location</label><select id="city"></select></div>
-<div><label>Category</label><select id="cat"><option value="">All</option><option>vegetables</option><option>fruits</option><option>other</option></select></div></div>
-<button id="go">Show rates</button></div>
-<div class="card" id="out"><p class="note">Pick a district to see its latest rates (within 7 days) — or an honest empty state.</p></div>
-<div class="card"><h3>Overcharge checker</h3>
-<div class="row"><div><label>Item</label><select id="chkItem"></select></div>
-<div><label>Price you paid (Rs per unit)</label><input id="chkPaid" type="number" min="0" step="any"></div></div>
-<button id="chkGo">Check against official retail rate</button><div id="chkOut" class="note"></div></div>
-<p class="note">Officers &amp; admin: <a href="/admin.html">sign in / register</a>. Wholesale = AMIS Rs/100kg shown per kg (banana per dozen). Nearest-hub rates are labelled and are never the district's own.</p>
-</div><script src="/app.js"></script><script src="/update.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandi Price Intelligence — Daily Sabzi & Fruit Rates Pakistan</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🥬 Mandi Price Intelligence <span class="urdu">منڈی ریٹ</span></div>
+  <div class="topbar-actions">
+    <a class="cta-register" href="register.html">Register</a>
+    <a class="btn-login" href="login.html">Log in</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="siteMenu" aria-label="Menu">⋮</button>
+    <div class="menu" id="siteMenu" role="menu" hidden>
+      <p class="menu-group" role="presentation">Rates</p>
+      <a role="menuitem" href="#today"><span aria-hidden="true">📈</span> Today's Rates</a>
+      <a role="menuitem" href="#allDistricts"><span aria-hidden="true">🗺️</span> All Districts</a>
+      <a role="menuitem" href="#movers"><span aria-hidden="true">📊</span> Movers</a>
+      <a role="menuitem" href="#checker"><span aria-hidden="true">🛡️</span> Overcharge Checker</a>
+      <a role="menuitem" href="#chat"><span aria-hidden="true">💬</span> Rate Chat</a>
+      <p class="menu-group" role="presentation">Admin</p>
+      <a role="menuitem" href="admin.html"><span aria-hidden="true">🔑</span> Admin</a>
+      <a role="menuitem" href="district-admin.html"><span aria-hidden="true">🏛️</span> District Admin</a>
+      <a role="menuitem" href="manager.html"><span aria-hidden="true">🧑‍🌾</span> Manager</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Aaj mandi mein kya bhao hai?</h1>
+  <p>Real wholesale rates from AMIS, official retail from the Commissioner Karachi list, and a dated Peshawar retail survey — across all 168 districts of Pakistan. Pick a province first, then its district. History, trends and an overcharge checker. No estimates: every rate shows its source and date.</p>
+  <div class="hero-controls">
+    <label>Province
+      <select id="provSelect"></select>
+    </label>
+    <label>District
+      <select id="citySelect"></select>
+    </label>
+    <label>Category
+      <select id="catSelect">
+        <option value="">All — سبزیاں، پھل، دیگر</option>
+        <option value="vegetables">Vegetables — سبزیاں</option>
+        <option value="fruits">Fruits — پھل</option>
+        <option value="other">Other — دیگر</option>
+      </select>
+    </label>
+    <span id="dateBadge" class="badge"></span>
+  </div>
+  <p id="freshnessLine" class="note"></p>
+  <div class="hero-controls" id="provinceChips"></div>
+</section>
+
+<section id="movers" class="section">
+  <h2>Today's biggest movers</h2>
+  <p id="moversNote" class="note"></p>
+  <div class="movers-grid">
+    <div class="card">
+      <h3>▲ Mehnga hua (risers)</h3>
+      <ul id="risers"></ul>
+    </div>
+    <div class="card">
+      <h3>▼ Sasta hua (fallers)</h3>
+      <ul id="fallers"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="today" class="section">
+  <h2>Today's rates — <span id="todayCity"></span></h2>
+  <p id="officialLine" class="note"></p>
+  <p id="nearestNote" class="note"></p>
+  <p class="note">Pick a category to see only vegetables (سبزیاں), only fruits (پھل), or other items. Wholesale is shown per kg (کلو) — per dozen (درجن) for banana, as published by AMIS. Official retail appears where an official list exists — Karachi — and Peshawar shows its dated press survey; other districts show wholesale only, or nothing yet until a snapshot is added. Rates older than 7 days are never shown as current rates: a district with no current rates of its own shows its province hub's current rates instead, clearly labelled as nearest rates — never as the district's own — or stays honestly empty with its last date named. A ⚠️ flag means the day's jump is 40% or more: unusual, verify before acting on it.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Wholesale / unit (کلو / درجن)</th><th>Official retail (bazaar)</th><th>Change vs yesterday</th><th>Note</th></tr></thead>
+      <tbody id="ratesBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="photos">
+  <h2>Official rates page — <span id="photosCity"></span></h2>
+  <p class="note">The official rates page published by the government side for this district (Market Committee / District Food Controller daily rate list), photographed by the district's food manager and approved by its district head. Only approved photos appear here.</p>
+  <div id="photosBox"></div>
+</section>
+
+<section class="section" id="chat">
+  <h2>Rate chat — ریٹ پوچھیں</h2>
+  <p class="note">Ask in plain words, in English or Urdu — “tomato rate in Lahore?” or “پیاز کا ریٹ نوشہرہ میں؟” The answer comes only from the rates on file, with the date and source shown. If no rate is on file, it says so plainly — it never guesses a price. Available any time, no sign-up.</p>
+  <div class="row">
+    <input id="chatQ" type="text" placeholder="e.g. tomato rate in Peshawar? / ٹماٹر کا ریٹ پشاور میں؟" style="flex:1;min-width:260px">
+    <button id="chatBtn">Ask</button>
+  </div>
+  <div id="chatAnswer" class="result"></div>
+</section>
+
+<section class="section">
+  <h2>Cheapest city (current rates)</h2>
+  <p class="note">Compared across districts whose wholesale rate for the item is dated within the last 7 days, on the latest such date (shown with the list). Older rates are history and are never ranked as today's cheapest.</p>
+  <div class="row">
+    <label>Item <select id="cheapItem"></select></label>
+    <button id="cheapBtn">Compare cities</button>
+  </div>
+  <ul id="cheapList"></ul>
+</section>
+
+<section id="checker" class="section">
+  <h2>Overcharge checker — dukaandar ne zyada liya?</h2>
+  <p class="note">Type what you paid. We compare it with the official bazaar rate on file and tell you plainly: fair, slightly above, or overcharged — and by how much. The verdict always names the city and date of the rate used; if your district has no official rate yet, it falls back to the official rate on file from another city and says so.</p>
+  <div class="row">
+    <label>Province <select id="provCheck"></select></label>
+    <label>District <select id="checkCity"></select></label>
+    <label>Item <select id="checkItem"></select></label>
+    <label><span id="checkPriceLabel">Price you paid (Rs / kg)</span> <input id="checkPrice" type="number" min="0" step="0.5" placeholder="e.g. 220"></label>
+    <button id="checkBtn">Check</button>
+  </div>
+  <div id="checkResult" class="result"></div>
+</section>
+
+<section class="section">
+  <h2>Price trend</h2>
+  <div class="row">
+    <label>Province <select id="provTrend"></select></label>
+    <label>District <select id="trendCity"></select></label>
+    <label>Item <select id="trendItem"></select></label>
+    <button id="trendBtn">Show trend</button>
+  </div>
+  <canvas id="trendChart" width="900" height="320"></canvas>
+  <p class="note">History starts with the two days seeded at launch (3–4 Nov 2026) and grows with every daily snapshot added. Two points make a line, not a forecast — the trend gets stronger every day data is added.</p>
+</section>
+
+<section class="section" id="allDistricts">
+  <h2>All districts — Pakistan</h2>
+  <p class="note">Every district of every province and territory is listed — 168 districts in total, plus Karachi's retail list. Districts marked “soon” have no rates yet — opening one shows its province hub's latest rates instead, clearly labelled as nearest rates, until a daily snapshot is added. Tap any district to view it.</p>
+  <div id="districts"></div>
+</section>
+
+<section class="section" id="about">
+  <h2>About Mandi Price Intelligence — اس ویب سائٹ کے بارے میں</h2>
+  <p><strong>What it is:</strong> a public website that collects Pakistan's daily mandi (wholesale) and official retail rates for vegetables, fruit and chicken — for all 168 districts — and shows them in one simple table, with every rate's source and date. No estimates, no invented rates: a district with no published rate yet shows that plainly, or its province hub's latest rates, clearly labelled as nearest rates.</p>
+  <p><strong>How it works:</strong> 1) Pick your province, then your district. 2) Pick vegetables, fruit, or other. 3) Read the table — rates in Urdu units (کلو / درجن), with the date and source on every row. You can also ask the rate chat in English or Urdu, compare the cheapest city, check whether a shopkeeper overcharged you, or see the price trend.</p>
+  <p><strong>Where the rates come from:</strong> AMIS Pakistan (the government's daily wholesale changes and its wholesale price database), the Commissioner Karachi official retail list, the Business Recorder Peshawar survey, PBS weekly averages, the Daily Qudrat Islamabad list, and poultryrates.today — plus rates entered by each district's own rate-admin (a government officer or the local person running that district's rates), each labelled with its source and date. The morning search of district market committees' official pages is checked by a person and approved by an admin before anything shows — the site never guesses a price.</p>
+  <p><strong>Who runs it:</strong> M. Hashir — for corrections, a missing district, or a district-admin account, write to <a href="mailto:mhkh3200@gmail.com">mhkh3200@gmail.com</a>. This is a public information service, not a government website: the rates shown are the published rates of the sources named, and anyone can verify them from the source and date shown.</p>
+</section>
+
+<footer>
+  <p><strong>Sources:</strong> <span id="sources"></span></p>
+  <p>Prices are published rates, not our own survey. Wholesale: AMIS Pakistan daily changes and the AMIS ViewPrices database (potato, 05 Nov 2026). Retail: Commissioner Karachi official list, the Business Recorder Peshawar survey (2 Nov 2026), PBS weekly SPI averages (week ended 22 Oct 2026, labelled weekly), the Daily Qudrat Islamabad list (29 Oct 2026), and poultryrates.today chicken (05 Nov 2026). If a rate looks wrong, the source and date above let you verify it.</p>
+  <p><a href="api.html">Public live API</a> — every rate on this site is also available as free JSON, no key needed.</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="nav.js"></script>
+<script src="update.js"></script>
+</body>
+</html>

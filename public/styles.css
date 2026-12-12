@@ -1,11 +1,86 @@
-:root{--bg:#f7f5ef;--card:#fff;--ink:#1c2a1e;--mut:#5c6b5e;--acc:#1e7a3c;--warn:#9a5b00;--line:#ddd8c8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:920px;margin:0 auto;padding:16px}header h1{margin:8px 0 2px;font-size:1.5rem}
-.sub{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
-select,input,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);width:100%}
-button{background:var(--acc);color:#fff;border:0;cursor:pointer;width:auto;padding:9px 16px;margin-top:10px}
-button.ghost{background:#e8e4d8;color:var(--ink)}table{width:100%;border-collapse:collapse;font-size:.95rem}
-td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.badge{display:inline-block;background:#e3f2e6;color:var(--acc);border-radius:20px;padding:2px 10px;font-size:.8rem}
-.badge.warn{background:#fdf0d8;color:var(--warn)}.note{color:var(--mut);font-size:.9rem}.err{color:#b00020}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}a{color:var(--acc)}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #faf7ef; color: #1f2937; }
+.topbar { background: #14532d; color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.topbar .logo { font-size: 20px; font-weight: 800; }
+.topbar .urdu { font-weight: 400; opacity: .85; }
+.hero { background: linear-gradient(135deg, #14532d, #15803d); color: #fff; padding: 34px 22px; }
+.hero h1 { margin: 0 0 8px; font-size: 30px; }
+.hero p { max-width: 760px; opacity: .92; }
+.hero-controls { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin-top: 14px; }
+.badge { background: #facc15; color: #422006; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+.section { max-width: 1060px; margin: 0 auto; padding: 26px 22px; }
+.section h2 { margin-top: 0; color: #14532d; }
+.note { color: #6b7280; font-size: 14px; }
+.movers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card h3 { margin-top: 0; }
+.card ul, #cheapList { padding-left: 20px; }
+.up { color: #dc2626; font-weight: 700; }
+.down { color: #15803d; font-weight: 700; }
+.flag { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+th { background: #14532d; color: #fff; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+label { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+select, input { padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; background: #fff; min-height: 44px; }
+button { background: #15803d; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-size: 16px; cursor: pointer; min-height: 44px; }
+button:hover { background: #166534; }
+.result { margin-top: 14px; padding: 16px; border-radius: 10px; background: #fff; border: 1px solid #e5e7eb; }
+.result.fair { border-color: #15803d; }
+.result.overcharged { border-color: #dc2626; }
+canvas { width: 100%; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+footer { max-width: 1060px; margin: 0 auto; padding: 10px 22px 40px; color: #6b7280; font-size: 14px; }
+@media (max-width: 700px) { .movers-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 24px; } }
+.district-list a { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 8px; border-radius: 12px; background: #f1f5f9; color: #0f172a; text-decoration: none; font-size: 14px; }
+.district-list a.has-rates { background: #dcfce7; }
+.district-list a.no-rates { color: #64748b; }
+.prov-chip { margin: 4px 6px 0 0; padding: 6px 14px; border: 0; border-radius: 20px; background: #14532d; color: #fff; font-size: 14px; cursor: pointer; }
+.prov-chip:hover { background: #15803d; }
+
+/* ---- sticky header + kebab menu (nav redesign) ---- */
+/* One header everywhere: logo left, primary CTA + kebab button right.
+   2-3 primary links stay visible on desktop; everything else lives in
+   the overflow menu, grouped with small headings. */
+.topbar { position: sticky; top: 0; z-index: 50; flex-wrap: nowrap; }
+.topbar .logo { flex: 1 1 auto; min-width: 0; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; position: relative; flex: none; }
+.cta-register { background: #facc15; color: #422006; font-weight: 700; padding: 10px 18px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.cta-register:hover { background: #eab308; }
+.cta-register[aria-current="page"] { outline: 2px solid #fff; outline-offset: 2px; }
+/* Secondary header action: outlined, clearly separate from Register. */
+.btn-login { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.75); font-weight: 700; padding: 10px 16px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.btn-login:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+.btn-login[aria-current="page"] { background: rgba(255,255,255,.16); border-color: #fff; }
+/* Kebab: a visibly designed round button, not a bare character. */
+.menu-btn { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; font-size: 22px; line-height: 1; width: 44px; min-width: 44px; min-height: 44px; padding: 0; cursor: pointer; }
+.menu-btn:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.6); }
+.menu-btn:active { background: rgba(255,255,255,.32); }
+.menu-btn:focus-visible { outline: 2px solid #facc15; outline-offset: 2px; }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 260px; background: #fff; color: #1f2937; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px 0 10px; z-index: 60; }
+.menu[hidden] { display: none; }
+.menu-group { margin: 10px 14px 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #15803d; }
+.menu a[role="menuitem"] { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 44px; color: #1f2937; text-decoration: none; }
+.menu a[role="menuitem"]:hover { background: #f0fdf4; }
+.menu a[role="menuitem"][aria-current="page"] { background: #dcfce7; font-weight: 700; }
+/* Back button, top of every sub-page (iOS HIG: sub-pages use a back
+   button, not a leading menu button). */
+.back-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border: 2px solid #14532d; color: #14532d; background: #fff; border-radius: 8px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+.back-btn:hover { background: #f0fdf4; }
+/* Register page: the two paths as separate cards, never a crammed row. */
+.role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 16px; }
+@media (max-width: 700px) { .role-cards { grid-template-columns: 1fr; } }
+.role-card { display: block; text-align: left; background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; cursor: pointer; color: #1f2937; min-height: 44px; }
+.role-card:hover { border-color: #15803d; }
+.role-card.selected { border-color: #15803d; background: #f0fdf4; }
+.role-card strong { display: block; font-size: 17px; margin-bottom: 6px; }
+.role-card span { display: block; font-size: 14px; color: #6b7280; font-weight: 400; }
+/* Small link-style button (e.g. "Change role" on the register form). */
+.text-btn { background: none; color: #15803d; border: 0; padding: 0; min-height: 0; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+@media (max-width: 480px) {
+  .topbar .logo { font-size: 17px; }
+  .topbar .page-name { display: none; }
+  .cta-register { padding: 10px 12px; }
+  .btn-login { padding: 10px 12px; }
+}
