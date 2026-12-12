@@ -13,6 +13,10 @@
    "destination": "/admin.html"
   },
   {
+   "source": "/api/:path*",
+   "destination": "/api/handler?__path=:path*"
+  },
+  {
    "source": "/((?!api(?:/|$)|health$).*)",
    "destination": "/index.html"
   }

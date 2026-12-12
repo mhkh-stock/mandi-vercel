@@ -1,0 +1,13 @@
+# Nested api shims are NOT deployed: Hobby caps a deployment at 12
+# functions. vercel.json rewrites every /api/* path to the single
+# api/[...path].mjs function (plus api/cron-refresh.mjs).
+api/admin/
+api/officer/
+api/register/
+api/review/
+api/district-admin/
+api/district-manager/
+api/district/
+api/documents/
+api/photos/
+api/photo/

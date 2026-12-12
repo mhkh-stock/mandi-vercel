@@ -38,6 +38,7 @@ const required = [
   'api/[...path].mjs',
   'api/cron-refresh.mjs',
   'vercel.json',
+  '.vercelignore',
   'package.json',
   'README.md',
   'scripts/verify.mjs',
@@ -81,6 +82,9 @@ try {
   if (!Array.isArray(vc.regions) || !vc.regions.length) {
     console.error('vercel.json: regions missing'); failed = true;
   }
+  const apiRewrite = (vc.rewrites || []).some(
+    (r) => r.source === '/api/:path*' && r.destination === '/api/handler?__path=:path*');
+  if (!apiRewrite) { console.error('vercel.json: /api/:path* single-function rewrite missing (12-function cap)'); failed = true; }
   const health = (vc.rewrites || []).some(
     (r) => r.source === '/health' && r.destination === '/api/health');
   if (!health) { console.error('vercel.json: /health -> /api/health rewrite missing'); failed = true; }

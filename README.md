@@ -59,7 +59,10 @@ master district-admin create/list/activate/suspend/remove + audit,
 rates-page photos (manager upload → head approve → public) and document
 scans (pending-only upload, approver-only view), stored as bytes in the
 Postgres `uploads_blob` table with metadata in `rate_photos` /
-`officer_documents.scan_key` (schema ensured on cold start).
+`officer_documents.scan_key` (schema ensured on cold start). Routing:
+ONE API function (`api/[...path].mjs`) + cron only — `vercel.json`
+rewrites `/api/:path*` to it with a `__path` capture (Hobby 12-function
+cap; nested `api/*/` shims are `.vercelignore`d out of the deployment).
 
 ## Not ported (named, not hidden)
 
