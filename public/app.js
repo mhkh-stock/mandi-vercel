@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let provinces=[];
-async function jget(u){const r=await fetch(u);return r.json();}
+async function jget(u){const r=await fetch(u);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+(d.code?' ('+d.code+')':''));return d;}
 function fillCities(){const g=provinces.find(x=>x.name===$('prov').value);
  $('city').innerHTML=(g?g.districts:[]).map(d=>`<option value="${esc(d.name)}">${esc(d.name)}${d.kind==='retail-city'?' (retail city)':''}${d.has_current_rates?'':' — no current rates'}</option>`).join('');}
 async function load(){

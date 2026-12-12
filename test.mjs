@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHandler, runAmisRefresh, isCurrentDate, pktToday } from './lib/core.mjs';
 import { createPgStore } from './lib/store-pg.mjs';
+import { ensureSchema } from './lib/db.mjs';
 import { LOCATIONS, ITEMS } from './lib/roster.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -224,8 +225,39 @@ async function pgTests() {
   await pool.end();
 }
 
+async function emptyDbTests() {
+  // Regression for the live Vercel 500: a fresh Neon DB with NO migration run
+  // must self-create schema + seed on first use and serve honest-empty data,
+  // not 500 on missing tables.
+  const { newDb } = await import('pg-mem');
+  const db = newDb();
+  const { Pool } = db.adapters.createPg();
+  const pool = new Pool();
+  const q = (t, p) => pool.query(t, p);
+  await ensureSchema(q);
+  await ensureSchema(q); // idempotent second cold start
+  const store = createPgStore(q);
+  check('empty-db: ensureSchema seeds 169 locations', (await store.listLocations()).length === 169);
+  check('empty-db: ensureSchema seeds items, zero rates', (await store.listItems()).length === ITEMS.length && (await store.latestDate(null)) === null);
+  const handler = createHandler({ store, env: {}, now: () => NOW });
+  let r = await req(handler, 'GET', '/api/live');
+  let d = await r.json();
+  check('empty-db: /api/live 200 honest-empty', r.status === 200 && d.rates_date === null && d.locations === 169 && d.locations_with_current_rates === 0, d);
+  r = await req(handler, 'GET', '/api/districts');
+  d = await r.json();
+  check('empty-db: /api/districts 200, 168 districts', r.status === 200 && d.districts === 168 && d.locations === 169 && d.provinces.length > 0, { districts: d.districts, locations: d.locations });
+  r = await req(handler, 'GET', '/api/today?city=Lahore');
+  d = await r.json();
+  check('empty-db: /api/today 200 honest-empty rows', r.status === 200 && d.city === 'Lahore' && d.rows.length === 0 && !!d.note, d);
+  r = await req(handler, 'GET', '/api/meta');
+  d = await r.json();
+  check('empty-db: /api/meta 200 with items', r.status === 200 && d.items.length === ITEMS.length, d.items && d.items.length);
+  await pool.end();
+}
+
 await handlerTests();
 await pgTests();
+await emptyDbTests();
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const f of failures) console.log('FAIL', f);
 process.exit(failures.length ? 1 : 0);
